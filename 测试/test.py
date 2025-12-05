@@ -1,25 +1,24 @@
 import pandas as pd
-import random
-from faker import Faker
-# 创建Faker实例
-fake = Faker()
-# 定义数据的数量
-num_records = 100
-# 生成数据
-data = {
- '市区': [fake.city() for _ in range(num_records)],
- '小区': [fake.word().capitalize() + '小区' for _ in range(num_records)],
- '户型': [f"{random.randint(1, 4)} 室 {random.randint(0, 2)} 厅" for _ in range(num_records)],
- '朝向': random.choices(['东', '西', '南', '北', '东南', '东北', '西南','西北'], k=num_records),
- '楼层': [random.randint(1, 30) for _ in range(num_records)],
- '装修情况': random.choices(['精装修', '简单装修', '毛坯'], k=num_records),
- '电梯': random.choices(['有', '无'], k=num_records),
- '面积 (㎡)': [round(random.uniform(20, 200), 2) for _ in range(num_records)],
- '价格(万元)': [round(random.uniform(50, 300), 2) for _ in range(num_records)],
- '年份': [random.choice([2018, 2019, 2020, 2021, 2022]) for _ in range(num_records)]
-}
-# 创建 DataFrame
-df = pd.DataFrame(data)
+# 读取房屋销售数据
+data = pd.read_csv("/home/xiaojing/git/python-pandas/数据/house.csv" )
+# 计算每个市区的平均价格
+average_prices = data.groupby('市区')['价格(万元)'].mean().reset_index()
+average_prices.columns = ['市区', '平均价格']
+# 合并原数据和平均价格
+data = data.merge(average_prices, on='市区', how='left', suffixes=('', '_avg'))
+# 定义价格区间标注
+def classify_price(price, avg_price):
+    if price < avg_price * 0.7:
+        return '经济型'
+    elif 0.7 <= price <= avg_price * 1.3:
+        return '中档型'
+    else:
+        return '高端型'
+
+# 添加价格区间列
+data['价格区间'] = data.apply(lambda row: classify_price(row['价格(万元)'],row['平均价格']), axis=1)
+# 添加编号列
+data['编号'] = range(1, len(data) + 1)
 # 保存为 CSV 文件
-df.to_csv('house_sales.csv', index=False, encoding='utf-8-sig')
-print("虚拟数据已生成并保存为 house_sales.csv")
+data[['编号', '小区', '面积 (㎡)', '价格(万元)', '价格区间']].to_csv('price_range_mark.csv', index=False, encoding='utf-8-sig')
+print("价格区间标注已完成，保存为 price_range_mark.csv")
