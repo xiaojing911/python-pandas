@@ -20,5 +20,5 @@ data['价格区间'] = data.apply(lambda row: classify_price(row['价格(万元)
 # 添加编号列
 data['编号'] = range(1, len(data) + 1)
 # 保存为 CSV 文件
-data[['编号', '小区', '面积 (㎡)', '价格(万元)', '价格区间']].to_csv('price_range_mark.csv', index=False, encoding='utf-8-sig')
+data[['编号', '小区', '面积 (㎡)', '价格(万元)', '价格区间']].to_csv('../price_range_mark.csv', index=False, encoding='utf-8-sig')
 print("价格区间标注已完成，保存为 price_range_mark.csv")
