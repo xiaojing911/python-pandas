@@ -9,4 +9,5 @@ dependencies = [
     "numpy>=2.4.0",
     "pandas>=2.3.3",
     "pandas-stubs>=2.3.3.251201",
+    "matplotlib>=3.7.0",
 ]
