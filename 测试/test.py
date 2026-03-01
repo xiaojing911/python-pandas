@@ -1,72 +1,60 @@
-import matplotlib.pyplot as plt
-import numpy as np
+# import pandas as pd
+#
+# # 读取CSV文件（处理可能的BOM头）
+# df = pd.read_csv('../数据/tree_survey.csv', encoding='utf-8-sig')
+#
+# # 统计每个区域的记录数
+# region_counts = df['区域'].value_counts()
+#
+# # 计算全市平均每个区域的记录数
+# avg_count = region_counts.mean()
+#
+# # 定义丰富度判断函数
+# def classify_richness(count):
+#     if count > avg_count * 1.2:
+#         return '高丰富度'
+#     elif count >= avg_count * 0.8:
+#         return '中丰富度'
+#     else:
+#         return '低丰富度'
+#
+# # 生成区域到丰富度的映射字典
+# richness_map = region_counts.apply(classify_richness).to_dict()
+#
+# # 将丰富度列添加到原数据中
+# df['区域丰富度'] = df['区域'].map(richness_map)
+#
+# # 保存结果（不包含索引）
+# df.to_csv('area_richness_mark.csv', index=False, encoding='utf-8-sig')
 
-# 设置中文字体（如果需要显示中文）
-plt.rcParams['font.sans-serif'] = ["WenQuanYi Micro Hei Mono"]
-plt.rcParams['axes.unicode_minus'] = False
+import pandas as pd
 
-# 示例数据 - 请替换为您的实际数据
-# 广州一周平均最高气温和最低气温（示例值，单位：℃）
-days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-avg_high_temp = [28, 29, 30, 31, 30, 29, 28]  # 平均最高气温
-avg_low_temp = [22, 23, 24, 25, 24, 23, 22]   # 平均最低气温
+# 读取数据
+df = pd.read_csv('../数据/tree_survey.csv')
 
-# 准备雷达图数据
-# 角度设置（将一周7天均匀分布在360度圆周上）
-angles = np.linspace(0, 2 * np.pi, len(days), endpoint=False).tolist()
+# 计算每个区域的平均估值（忽略NaN）
+region_avg = df.groupby('区域')['估值(元)'].mean()
+print(region_avg["南山区"])
+# 定义价值区间判断函数
+def get_value_range(row):
+    avg = region_avg[row['区域']]
+    ratio = row['估值(元)'] / avg
+    if ratio < 0.7:
+        return '低价值'
+    elif ratio <= 1.3:
+        return '中价值'
+    else:
+        return '高价值'
 
-# 使图形闭合
-avg_high_temp = avg_high_temp + [avg_high_temp[0]]
-avg_low_temp = avg_low_temp + [avg_low_temp[0]]
-angles = angles + [angles[0]]
-days_with_closure = days + [days[0]]
+# 应用函数
+df['价值区间'] = df.apply(get_value_range, axis=1)
 
-# 创建图形
-fig = plt.figure(figsize=(10, 8))
-ax = fig.add_subplot(111, polar=True)
+# 添加编号列（从1开始）
+df.insert(0, '编号', range(1, len(df) + 1))
 
-# 绘制最高气温线
-ax.plot(angles, avg_high_temp, 'o-', linewidth=2, color='#FF6B6B', label='平均最高气温')
-ax.fill(angles, avg_high_temp, alpha=0.25, color='#FF6B6B')
+# 选择输出列
+output_cols = ['编号', '地块名称', '胸径(cm)', '估值(元)', '价值区间']
+result_df = df[output_cols]
 
-# 绘制最低气温线
-ax.plot(angles, avg_low_temp, 'o-', linewidth=2, color='#4ECDC4', label='平均最低气温')
-ax.fill(angles, avg_low_temp, alpha=0.25, color='#4ECDC4')
-
-# 设置标签
-ax.set_xticks(angles[:-1])
-ax.set_xticklabels(days, fontsize=12)
-ax.set_yticklabels([])  # 隐藏径向标签
-
-# 设置标题和图例
-plt.title('广州一周气温变化雷达图\n（示例数据）', size=16, pad=20)
-plt.legend(loc='upper right', bbox_to_anchor=(1.3, 1.0))
-
-# 设置网格线
-ax.grid(True, linestyle='--', alpha=0.5)
-
-# 设置径向范围（根据实际数据调整）
-max_temp = max(max(avg_high_temp), max(avg_low_temp))
-min_temp = min(min(avg_high_temp), min(avg_low_temp))
-ax.set_ylim(min_temp - 2, max_temp + 2)
-
-# 添加数值标签
-for i, (angle, high, low) in enumerate(zip(angles[:-1], avg_high_temp[:-1], avg_low_temp[:-1])):
-    ax.text(angle, high + 0.5, f'{high}°C', ha='center', va='bottom', fontsize=10, color='#FF6B6B')
-    ax.text(angle, low - 0.5, f'{low}°C', ha='center', va='top', fontsize=10, color='#4ECDC4')
-
-# 调整布局
-plt.tight_layout()
-
-# 保存图表
-plt.savefig('guangzhou_temperature_radar.png', dpi=300, bbox_inches='tight')
-plt.show()
-
-# 打印数据表（供参考）
-print("广州一周气温数据（示例）：")
-print("=" * 40)
-print(f"{'星期':<10}{'最高气温(℃)':<15}{'最低气温(℃)':<15}")
-print("-" * 40)
-for i in range(7):
-    print(f"{days[i]:<10}{avg_high_temp[i]:<15}{avg_low_temp[i]:<15}")
-print("=" * 40)
+# 保存结果
+result_df.to_csv('value_range_mark.csv', index=False, encoding='utf-8-sig')
