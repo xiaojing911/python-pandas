@@ -16,5 +16,4 @@ def vale(hw):
         return "高价值"
 
 wool_df["价值区间"] = wool_df.apply(vale, axis=1)
-print(gps_data)
-# wool_df.to_csv("../标注后的数据value_range_mark.csv", index=False)
+wool_df.to_csv("../标注后的数据/value_range_mark.csv", index=False)

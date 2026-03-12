@@ -1,60 +1,68 @@
-import pandas as pd
+import pandas as pdd
+df = pdd.read_csv("../数据/tree_survey.csv")
 
-# 读取CSV文件（处理可能的BOM头）
-df = pd.read_csv('../数据/tree_survey.csv', encoding='utf-8-sig')
+quyu_mean = df.groupby("区域")["估值(元)"].mean()
+quanshi_wood = df.value_counts("区域")
+quanshi_wood_mean = quanshi_wood.mean()
 
-# 统计每个区域的记录数
-region_counts = df['区域'].value_counts()
-
-# 计算全市平均每个区域的记录数
-avg_count = region_counts.mean()
-
-# 定义丰富度判断函数
-def classify_richness(count):
-    if count > avg_count * 1.2:
-        return '高丰富度'
-    elif count >= avg_count * 0.8:
-        return '中丰富度'
+def value_range_mark(vrm):
+    guzhi = vrm["估值(元)"]
+    guzhi_mean = quyu_mean[vrm["区域"]]
+    if guzhi < guzhi_mean * 0.7:
+        return "低价值"
+    elif guzhi <= guzhi_mean * 1.3:
+        return "中价值"
     else:
-        return '低丰富度'
+        return "高价值"
 
-# 生成区域到丰富度的映射字典
-richness_map = region_counts.apply(classify_richness).to_dict()
+def value_level_mark(vrm):
+    guzhi = vrm["估值(元)"]
+    if guzhi <= 1000:
+        return "一级"
+    elif guzhi < 5000:
+        return "二级"
+    elif guzhi < 10000:
+        return "三级"
+    else:
+        return "四级"
 
-# 将丰富度列添加到原数据中
-df['区域丰富度'] = df['区域'].map(richness_map)
+def area_richness_mark(vrm):
+    quyu_wood = quanshi_wood[vrm["区域"]]
+    if quyu_wood > quanshi_wood_mean * 1.2:
+        return "高丰富度"
+    elif quyu_wood > quanshi_wood_mean * 0.8:
+        return "中丰富度"
+    else:
+        return "低丰富度"
 
- # 保存结果（不包含索引）
-df.to_csv('area_richness_mark.py.csv', index=False, encoding='utf-8-sig')
+def area_value_type(vrm):
+    quyu_df_mean = quyu_mean[vrm["区域"]]
+    if quyu_df_mean > 10000:
+        return "高价值"
+    elif quyu_df_mean >= 5000:
+        return "中价值"
+    else:
+        return "低价值"
 
-# import pandas as pd
-#
-# # 读取数据
-# df = pd.read_csv('../数据/tree_survey.csv')
-#
-# # 计算每个区域的平均估值（忽略NaN）
-# region_avg = df.groupby('区域')['估值(元)'].mean()
-# print(region_avg["南山区"])
-# # 定义价值区间判断函数
-# def get_value_range(row):
-#     avg = region_avg[row['区域']]
-#     ratio = row['估值(元)'] / avg
-#     if ratio < 0.7:
-#         return '低价值'
-#     elif ratio <= 1.3:
-#         return '中价值'
-#     else:
-#         return '高价值'
-#
-# # 应用函数
-# df['价值区间'] = df.apply(get_value_range, axis=1)
-#
-# # 添加编号列（从1开始）
-# df.insert(0, '编号', range(1, len(df) + 1))
-#
-# # 选择输出列
-# output_cols = ['编号', '地块名称', '胸径(cm)', '估值(元)', '价值区间']
-# result_df = df[output_cols]
-#
-# # 保存结果
-# result_df.to_csv('value_range_mark.csv', index=False, encoding='utf-8-sig')
+
+df["编号"] = range(1, len(df) + 1)
+df["价值区间"] = df.apply(value_range_mark, axis=1)
+df["价值等级"] = df.apply(value_level_mark, axis=1)
+df["区域丰富度"] = df.apply(area_richness_mark, axis=1)
+df["区域价值类型"] = df.apply(area_value_type, axis=1)
+# print(df.head(10))
+
+df_value_range_mark = df[["编号", "地块名称", "胸径(cm)", "估值(元)", "价值区间"]]
+df_value_level_mark = df[["编号", "地块名称", "胸径(cm)", "估值(元)", "价值等级"]]
+df_area_richness_mark = df[["编号", "地块名称", "区域", "胸径(cm)", "估值(元)", "区域丰富度"]]
+df_area_value_type = df[["编号", "地块名称", "区域", "胸径(cm)", "估值(元)", "区域价值类型"]]
+
+print(df_value_range_mark.head())
+print(df_value_level_mark.head())
+print(df_area_richness_mark.head())
+print(df_area_value_type.head())
+
+df_value_range_mark.to_csv("../标注后的数据/value_range_mark.csv", index=False)
+df_value_level_mark.to_csv("../标注后的数据/value_level_mark.csv", index=False)
+df_area_richness_mark.to_csv("../标注后的数据/area_richness_mark.csv", index=False)
+df_area_value_type.to_csv("../标注后的数据/area_value_type.csv", index=False)
