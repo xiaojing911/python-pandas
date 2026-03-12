@@ -57,10 +57,13 @@ df_value_level_mark = df[["编号", "地块名称", "胸径(cm)", "估值(元)",
 df_area_richness_mark = df[["编号", "地块名称", "区域", "胸径(cm)", "估值(元)", "区域丰富度"]]
 df_area_value_type = df[["编号", "地块名称", "区域", "胸径(cm)", "估值(元)", "区域价值类型"]]
 
-print(df_value_range_mark.head())
-print(df_value_level_mark.head())
-print(df_area_richness_mark.head())
-print(df_area_value_type.head())
+print(df_value_range_mark.head(10))
+print("")
+print(df_value_level_mark.head(10))
+print("")
+print(df_area_richness_mark.head(10))
+print("")
+print(df_area_value_type.head(10))
 
 df_value_range_mark.to_csv("../标注后的数据/value_range_mark.csv", index=False)
 df_value_level_mark.to_csv("../标注后的数据/value_level_mark.csv", index=False)
