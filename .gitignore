@@ -1,2 +1,5 @@
 .idea*
-.env*
+.direnv
+.venv
+flake.lock
+uv.lock
